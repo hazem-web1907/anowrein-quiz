@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anowrein's Charisma Quiz 👑</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #0d0a1a; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+    .card { background: #161224; border: 2px solid #8a2be2; box-shadow: 0 0 25px rgba(138, 43, 226, 0.3); border-radius: 20px; padding: 25px; max-width: 500px; width: 100%; text-align: center; }
+    h1 { color: #00f2fe; margin-bottom: 10px; font-size: 1.6rem; }
+    p.subtitle { color: #aaa; margin-bottom: 20px; font-size: 0.95rem; line-height: 1.5; }
+    input, textarea { width: 100%; padding: 12px; margin: 10px 0; border-radius: 10px; border: 1px solid #3d335a; background: #231c38; color: #fff; font-size: 1rem; text-align: center; }
+    .btn { background: linear-gradient(45deg, #8a2be2, #00f2fe); border: none; color: #fff; padding: 12px 25px; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; transition: 0.3s; }
+    .btn-opt { background: #231c38; border: 1px solid #3d335a; color: #fff; padding: 12px; margin: 8px 0; width: 100%; border-radius: 10px; cursor: pointer; font-size: 0.95rem; transition: 0.2s; }
+    .btn-opt:hover { background: #8a2be2; }
+    .img-container { display: flex; justify-content: space-around; gap: 15px; margin: 15px 0; }
+    .img-card { flex: 1; cursor: pointer; border: 2px solid #3d335a; border-radius: 12px; padding: 8px; background: #231c38; transition: 0.3s; }
+    .img-card:hover { border-color: #00f2fe; transform: scale(1.05); }
+    .img-card img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="stepPassword">
+      <h1>اختبار كاريزما أنورين 👑</h1>
+      <p class="subtitle">دخل تاريخ ميلاد أنورين عشان تفتح اللعبة:</p>
+      <input type="password" id="passInput" placeholder="DD/MM/YYYY">
+      <button class="btn" onclick="checkPassword()">دخول 🚀</button>
+      <p id="passError" style="color: #ff4d4d; font-size: 0.85rem; display: none; margin-top: 10px;">الباسورد غلط! حاول تاني 😉</p>
+    </div>
+
+    <div id="stepName" style="display: none;">
+      <h1>عَرّف نفسك! 👋</h1>
+      <p class="subtitle">اكتب اسمك عشان أنورين تعرف مين بيمتحن:</p>
+      <input type="text" id="userName" placeholder="اكتب اسمك هنا...">
+      <button class="btn" onclick="startQuiz()">ابدأ الأسئلة 🎯</button>
+    </div>
+
+    <div id="stepQuiz" style="display: none;">
+      <h2 id="qTitle" style="font-size: 1.1rem; margin-bottom: 15px; color: #00f2fe;"></h2>
+      <div id="optionsBox"></div>
+    </div>
+
+    <div id="stepResult" style="display: none;">
+      <h1 id="scoreDisplay"></h1>
+      <p id="resultMsg" class="subtitle"></p>
+      <textarea id="userComment" rows="3" placeholder="اكتب رسالتك لأنورين..."></textarea>
+      <button class="btn" onclick="sendToWhatsApp()">إرسال النتيجة لأنورين 📲</button>
+    </div>
+  </div>
+
+  <script>
+    const validPasses = ["28/12/2009", "28/12", "28122009", "2812"];
+    let name = "", score = 0, currentQ = 0;
+    
+    const questions = [
+      { q: "1. لما أنورين بتدخل أي مكان، إيه أكتر حاجة بتلاحظها؟", type: "text", options: [{ text: "حضورها وهيبتها 😎", correct: true }, { text: "قاعدة هادية", correct: false }, { text: "بتستنى حد يكلمها", correct: false }] },
+      { q: "2. إيه اللون المفضل لـ أنورين؟", type: "text", options: [{ text: "الأحمر 🔴", correct: false }, { text: "الأسود الفخم 🖤", correct: true }, { text: "الأزرق 🔵", correct: false }] },
+      { q: "3. أكتر أكلة أنورين بتحبها؟", type: "text", options: [{ text: "بيتزا 🍕", correct: false }, { text: "مكرونة بشاميل 🥘", correct: true }, { text: "شاورما 🌯", correct: false }] },
+      { q: "4. لو أصحابها حابين ياخدوا رأي حاسم، أنورين بتكون؟", type: "text", options: [{ text: "المرجع الأول وصاحبة الكلمة 👑", correct: true }, { text: "رأيها عادي", correct: false }, { text: "في الآخر خالص", correct: false }] },
+      { q: "5. مين القمر الحقيقي؟ 🌙", type: "image", options: [{ text: "أنورين 👑", img: "anowrein.jpg", correct: true }, { text: "القمر السماوي 🌕", img: "moon.jpg", correct: false }] }
+    ];
+
+    function checkPassword() {
+      const val = document.getElementById('passInput').value.trim();
+      if (validPasses.includes(val)) {
+        document.getElementById('stepPassword').style.display = 'none';
+        document.getElementById('stepName').style.display = 'block';
+      } else { 
+        document.getElementById('passError').style.display = 'block'; 
+      }
+    }
+
+    function startQuiz() {
+      name = document.getElementById('userName').value.trim();
+      if (!name) return alert("من فضلك اكتب اسمك الأول!");
+      document.getElementById('stepName').style.display = 'none';
+      document.getElementById('stepQuiz').style.display = 'block';
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const qData = questions[currentQ];
+      const box = document.getElementById('optionsBox');
+      document.getElementById('qTitle').innerText = qData.q; 
+      box.innerHTML = '';
+
+      if (qData.type === 'text') {
+        qData.options.forEach(opt => {
+          const b = document.createElement('button'); 
+          b.className = 'btn-opt'; 
+          b.innerText = opt.text;
+          b.onclick = () => { 
+            if(opt.correct) score++; 
+            currentQ++; 
+            currentQ < questions.length ? renderQuestion() : showFinalResult(); 
+          };
+          box.appendChild(b);
+        });
+      } else {
+        const div = document.createElement('div'); 
+        div.className = 'img-container';
+        qData.options.forEach(opt => {
+          const card = document.createElement('div'); 
+          card.className = 'img-card';
+          card.onclick = () => { 
+            if(opt.correct) score++; 
+            currentQ++; 
+            currentQ < questions.length ? renderQuestion() : showFinalResult(); 
+          };
+          card.innerHTML = `<img src="${opt.img}"><p>${opt.text}</p>`; 
+          div.appendChild(card);
+        });
+        box.appendChild(div);
+      }
+    }
+
+    function showFinalResult() {
+      document.getElementById('stepQuiz').style.display = 'none';
+      document.getElementById('stepResult').style.display = 'block';
+      document.getElementById('scoreDisplay').innerText = `النتيجة: ${score}/5`;
+      document.getElementById('resultMsg').innerText = score == 5 ? "أنت توأمها الروحي! 👑✨" : score >= 3 ? "قريب منها جداً وتعرف قيمتها! 😉" : "محتاج تراجع نفسك وتعرف هيبتها أكتر! 😂🔥";
+    }
+
+    function sendToWhatsApp() {
+      const comment = document.getElementById('userComment').value.trim();
+      const msg = `هاي أنورين! 👋%0Aأنا *${name}* لعبت اللعبة وجبت سكور: *${score}/5* 👑%0A%0A💬 *رسالتي:*%0A"${comment || 'مفيش رسالة مكتوبة'}"`;
+      window.open(`https://api.whatsapp.com/send?phone=201011274558&text=${msg}`, '_blank');
+    }
+  </script>
+</body>
+</html>
